@@ -1,28 +1,28 @@
-name: Hexo Deploy Pages
+name: Hexo Auto Deploy Pages
 on:
   push:
-    branches: [ feature/blog_dev ] # 你的源码分支，推送代码自动触发构建
+    branches: [ feature/blog_dev ] # 只监听你的源码分支
 jobs:
-  build-deploy:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: 拉取仓库源码
+      - name: 拉取源码
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: 安装Node.js
+      - name: 安装Node 20（替换废弃v3）
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: 'npm'
-      - name: 安装Hexo依赖
+      - name: 安装依赖
         run: |
           npm install -g hexo-cli
           npm install
-      - name: 生成静态网页
-        run: hexo generate
-      - name: 部署到gh-pages分支
+      - name: 构建静态页面
+        run: hexo clean && hexo generate
+      - name: 部署到gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./public # hexo生成静态页面目录
+          publish_dir: ./public
